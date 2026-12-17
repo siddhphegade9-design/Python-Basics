@@ -1,47 +1,32 @@
-# Assignment 8: Daily Activity Tracker (calories, expenses, screen time)
+# Assignment 9: Canteen Food Items - store, sort, search, cheapest & costliest
 
-print("===== DAILY ACTIVITY TRACKER =====")
-name = input("Enter your name: ")
+canteen = {}    # name -> {"price": .., "available": ..}
 
-# ---------- Calorie intake ----------
-n_meals = int(input("How many meals/snacks did you have today? "))
-total_calories = 0.0
-for i in range(1, n_meals + 1):
-    cal = float(input("  Calories in item " + str(i) + ": "))
-    total_calories = total_calories + cal
-avg_calories = total_calories / n_meals
+n = int(input("Enter number of food items: "))
+for i in range(n):
+    name = input("Item name: ").strip().lower()
+    price = float(input("Price (Rs.): "))
+    avail = input("Available? (yes/no): ").strip().lower()
+    canteen[name] = {"price": price, "available": avail == "yes"}
 
-# ---------- Expenses ----------
-n_exp = int(input("How many expenses did you have today? "))
-total_expense = 0.0
-for i in range(1, n_exp + 1):
-    amt = float(input("  Amount spent on expense " + str(i) + " (Rs.): "))
-    total_expense = total_expense + amt
-avg_expense = total_expense / n_exp
+# ---- Sort by price (ascending) ----
+print("\nFood items sorted by price (low to high):")
+sorted_items = sorted(canteen.items(), key=lambda item: item[1]["price"])
+for name, info in sorted_items:
+    status = "Available" if info["available"] else "Not Available"
+    print(f"  {name.title():<15} Rs. {info['price']:<6} {status}")
 
-# ---------- Screen time ----------
-n_sessions = int(input("How many screen-time sessions today? "))
-total_minutes = 0
-for i in range(1, n_sessions + 1):
-    h = int(input("  Session " + str(i) + " - hours: "))
-    m = int(input("  Session " + str(i) + " - minutes: "))
-    total_minutes = total_minutes + (h * 60 + m)   # convert to minutes
-hours = total_minutes // 60      # whole hours
-minutes = total_minutes % 60     # remaining minutes
-
-# ---------- Summary ----------
-print("\n========== DAILY SUMMARY for", name, "==========")
-print("Total calorie intake   :", total_calories, "kcal")
-print("Average per item       :", round(avg_calories, 2), "kcal")
-print("Total expenses         : Rs.", total_expense)
-print("Average per expense    : Rs.", round(avg_expense, 2))
-print("Total screen time      :", total_minutes, "minutes (", hours, "hr", minutes, "min )")
-
-if total_calories > 2500:
-    print("Remark (calories)      : High calorie intake today!")
+# ---- Search for an item ----
+key = input("\nEnter food item to search: ").strip().lower()
+if key in canteen:
+    info = canteen[key]
+    status = "Available" if info["available"] else "Not Available"
+    print(f"{key.title()} -> Price: Rs. {info['price']}, Status: {status}")
 else:
-    print("Remark (calories)      : Calorie intake is within limit.")
-if total_minutes > 300:
-    print("Remark (screen time)   : Screen time is more than 5 hours. Try to reduce it.")
-else:
-    print("Remark (screen time)   : Screen time is under control.")
+    print("Item not found in the canteen menu.")
+
+# ---- Cheapest and most expensive ----
+cheapest = min(canteen, key=lambda k: canteen[k]["price"])
+costliest = max(canteen, key=lambda k: canteen[k]["price"])
+print("\nCheapest item       :", cheapest.title(), "- Rs.", canteen[cheapest]["price"])
+print("Most expensive item :", costliest.title(), "- Rs.", canteen[costliest]["price"])
